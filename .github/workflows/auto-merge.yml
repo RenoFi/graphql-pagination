@@ -22,7 +22,10 @@ permissions:
 
 jobs:
   automerge-labeled:
+    # Never act on fork PRs: an outside contributor could push new commits
+    # after a maintainer labels the PR. Review and merge those by hand.
     if: >
+      github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
       contains(github.event.pull_request.labels.*.name, 'automerge') &&
       !contains(github.event.pull_request.labels.*.name, 'automerge blocked')

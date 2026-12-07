@@ -5,11 +5,15 @@ on:
 
 jobs:
   auto-approve:
+    # Never act on fork PRs: an outside contributor could push new commits
+    # after a maintainer labels the PR. Review and merge those by hand.
     if: >
-      github.actor == 'renofidev' ||
-      contains(github.event.pull_request.labels.*.name, 'HOTFIX-AUTO-APPROVE') ||
-      contains(github.event.pull_request.labels.*.name, 'self-approve') ||
-      contains(github.event.pull_request.labels.*.name, 'dependencies')
+      github.event.pull_request.head.repo.full_name == github.repository && (
+        github.actor == 'renofidev' ||
+        contains(github.event.pull_request.labels.*.name, 'HOTFIX-AUTO-APPROVE') ||
+        contains(github.event.pull_request.labels.*.name, 'self-approve') ||
+        contains(github.event.pull_request.labels.*.name, 'dependencies')
+      )
     runs-on: ubuntu-latest
     steps:
       - uses: hmarr/auto-approve-action@f0939ea97e9205ef24d872e76833fa908a770363 # v4.0.0
